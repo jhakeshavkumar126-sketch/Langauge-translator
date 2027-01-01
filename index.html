@@ -4,51 +4,40 @@
   <title>Language Translator</title>
   <style>
     body { font-family: Arial; text-align: center; margin-top: 50px; background: #f2f2f2; }
-    .box { background: white; padding: 30px; width: 320px; margin: auto; border-radius: 10px; }
+    .box { background: white; padding: 30px; width: 340px; margin: auto; border-radius: 10px; }
     input { width: 90%; padding: 10px; margin: 10px 0; }
-    button { padding: 10px 20px; background: green; color: white; border: none; border-radius: 5px; }
-    #result { margin-top: 20px; font-size: 20px; font-weight: bold; }
+    button { padding: 10px 20px; background: green; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    #result { margin-top: 20px; font-size: 22px; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="box">
     <h2>English to Hindi Translator</h2>
-    <input type="text" id="text" placeholder="Type hello, thank you...">
+    <input type="text" id="text" placeholder="Type any English sentence...">
     <br>
     <button onclick="translateText()">Translate</button>
     <div id="result"></div>
   </div>
 
 <script>
-const translations = {
-  "hello": "Namaste",
-  "thank you": "Dhanyavaad",
-  "good morning": "Suprabhat",
-  "good night": "Shubh Ratri",
-  "how are you": "Aap kaise hain",
-  "i am fine": "Main theek hoon",
-  "yes": "Haan",
-  "no": "Nahi",
-  "please": "Kripya",
-  "sorry": "Maaf kijiye",
-  "friend": "Dost",
-  "family": "Parivaar",
-  "water": "Paani",
-  "food": "Khaana",
-  "home": "Ghar",
-  "school": "Vidyalaya",
-  "love": "Pyaar",
-  "happy": "Khush",
-  "happy new year": "Naye Saal ki Shubhkamnayein"
-};
-
-function translateText() {
-  let text = document.getElementById("text").value.toLowerCase().trim();
+async function translateText() {
+  let text = document.getElementById("text").value.trim();
   let result = document.getElementById("result");
+
   if (!text) {
     result.innerText = "Please enter some text.";
-  } else {
-    result.innerText = translations[text] || "Sorry, translation not found.";
+    return;
+  }
+
+  result.innerText = "Translating...";
+
+  try {
+    let url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|hi";
+    let response = await fetch(url);
+    let data = await response.json();
+    result.innerText = data.responseData.translatedText;
+  } catch (error) {
+    result.innerText = "Sorry, translation failed. Check internet.";
   }
 }
 </script>
